@@ -41,6 +41,13 @@ export interface SiteMedia {
 /** Máximo de imágenes del carrusel del inicio. */
 export const CAROUSEL_MAX = 6
 
+/** Versículo del día (lo escribe el cron/Edge Function en content_blocks). */
+export interface SiteVerse {
+  ref: string
+  text: string
+  date?: string
+}
+
 const DEFAULT_ANNOUNCEMENT: Announcement = { enabled: false, text: '', link: null, speed: 20 }
 const DEFAULT_CONTACT: ContactContent = {
   address: CHURCH_INFO.address,
@@ -109,6 +116,15 @@ export function pickSiteMedia(blocks: Record<string, unknown>): SiteMedia {
     nosotros: m.nosotros ?? null,
     carousel,
   }
+}
+
+/** Versículo del día guardado; null si aún no se ha generado. */
+export function pickVerseOfDay(blocks: Record<string, unknown>): SiteVerse | null {
+  const v = blocks.verse_of_day as Partial<SiteVerse> | undefined
+  if (v && typeof v.text === 'string' && v.text.trim()) {
+    return { ref: v.ref ?? '', text: v.text, date: v.date }
+  }
+  return null
 }
 
 export const defaults = {
