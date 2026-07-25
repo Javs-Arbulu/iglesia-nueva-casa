@@ -7,12 +7,23 @@ import logoDarkWebP from '@/assets/images/logo.webp'
 import { Link, useLocation } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
 import { NAV_LINKS } from '@/lib/constants'
+import { useAuth } from '@/features/auth/context'
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const location = useLocation()
   const isHome = location.pathname === '/'
+
+  // Destino del botón de casa según quién esté conectado: el staff va al panel,
+  // los miembros a su portal y quien no tiene sesión, al login.
+  const { session, hasRole } = useAuth()
+  const portalTo = !session
+    ? '/login'
+    : hasRole('admin', 'editor', 'finanzas')
+      ? '/admin'
+      : '/portal'
+  const portalLabel = portalTo === '/admin' ? 'Portal administrativo' : 'Portal'
 
   const handleScroll = useCallback(() => {
     setIsScrolled(window.scrollY > 200)
@@ -105,9 +116,9 @@ const Navbar = () => {
           <div className="hidden md:flex items-center gap-2">
             <ThemeToggle className={controlColor} />
             <Link
-              to="/admin"
-              aria-label="Portal administrativo"
-              title="Portal administrativo"
+              to={portalTo}
+              aria-label={portalLabel}
+              title={portalLabel}
               className="flex items-center justify-center w-10 h-10 rounded-full bg-cyan-400 hover:bg-cyan-500 text-black transition-all duration-300 hover:scale-105 shadow-lg shadow-cyan-400/30"
             >
               <House className="w-5 h-5" aria-hidden="true" />
@@ -118,10 +129,10 @@ const Navbar = () => {
           <div className="flex items-center gap-1 md:hidden">
             <ThemeToggle className={controlColor} />
             <Link
-              to="/admin"
+              to={portalTo}
               onClick={() => setIsMobileMenuOpen(false)}
-              aria-label="Portal administrativo"
-              title="Portal administrativo"
+              aria-label={portalLabel}
+              title={portalLabel}
               className="flex items-center justify-center w-9 h-9 rounded-full bg-cyan-400 hover:bg-cyan-500 text-black transition-colors"
             >
               <House className="w-5 h-5" aria-hidden="true" />

@@ -3,14 +3,19 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import Navbar from '@/components/common/Navbar'
+import { AuthProvider } from '@/features/auth/AuthProvider'
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
+// El Navbar usa useAuth() para decidir a dónde lleva el botón de portal, así que
+// necesita el AuthProvider (sin credenciales de Supabase queda sin sesión).
 function renderNavbar(initialPath = '/') {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
-      <Navbar />
-    </MemoryRouter>
+    <AuthProvider>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <Navbar />
+      </MemoryRouter>
+    </AuthProvider>
   )
 }
 
