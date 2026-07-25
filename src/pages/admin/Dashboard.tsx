@@ -19,6 +19,7 @@ import { formatEventDate } from '@/services/events'
 import type { ModuleAction } from '@/lib/modules'
 import AsyncState from '@/components/admin/AsyncState'
 import StatCard from '@/components/admin/StatCard'
+import VerseOfDay from '@/components/common/VerseOfDay'
 
 interface QuickAction {
   to: string
@@ -48,6 +49,8 @@ export default function Dashboard() {
       <p className="text-gray-600 dark:text-slate-300 mb-6">
         Un vistazo rápido a lo que puedes gestionar.
       </p>
+
+      <VerseOfDay />
 
       <AsyncState status={status} loadingText="Cargando panel…">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">

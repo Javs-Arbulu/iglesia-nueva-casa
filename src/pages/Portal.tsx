@@ -17,6 +17,7 @@ import { useAuth } from '@/features/auth/context'
 import ThemeToggle from '@/components/common/ThemeToggle'
 import { fetchUpcomingEvents, formatEventDate } from '@/services/events'
 import { fetchPublishedMaterial, type MaterialItem } from '@/services/material'
+import VerseOfDay from '@/components/common/VerseOfDay'
 import type { Evento } from '@/types'
 import SEO from '@/components/common/SEO'
 
@@ -117,6 +118,9 @@ export default function Portal() {
         <p className="text-gray-600 dark:text-slate-300 mb-6">
           Bienvenido al área de miembros de Nueva Casa.
         </p>
+
+        {/* Versículo del día (colapsable) */}
+        <VerseOfDay collapsible />
 
         {/* Material y descargas */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 p-5 mb-4">
