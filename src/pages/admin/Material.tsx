@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
-import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff, FileText, ExternalLink } from 'lucide-react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { Loader2, Plus, Pencil, Trash2, Eye, EyeOff, FileText, ExternalLink, X } from 'lucide-react'
 import {
   fetchMaterial,
   uploadMaterial,
@@ -21,6 +21,9 @@ import { inputCls, primaryBtn, primaryBtnBlock } from '@/lib/adminUi'
 const albumLabel = (c: string) => c.charAt(0).toUpperCase() + c.slice(1)
 const EMPTY = { title: '', description: '', category: 'General' }
 
+// pdf.js pesa; se carga solo cuando se abre la previsualización.
+const PdfViewer = lazy(() => import('@/components/common/PdfViewer'))
+
 export default function Material() {
   const toast = useToast()
   const { can } = useAuth()
@@ -28,6 +31,8 @@ export default function Material() {
   const canDelete = can('material', 'delete')
   const { data: items, status, refresh } = useAsyncData(fetchMaterial, [] as MaterialItem[])
   const [busyId, setBusyId] = useState<string | null>(null)
+  // PDF que se está previsualizando en el visor interno.
+  const [preview, setPreview] = useState<{ url: string; title: string } | null>(null)
 
   // Alta / edición
   const [editingId, setEditingId] = useState<string | 'new' | null>(null)
@@ -114,11 +119,12 @@ export default function Material() {
     setBusyId(null)
   }
 
+  /** Abre el PDF en el visor interno (mismo que ven los miembros). */
   const openPdf = async (m: MaterialItem) => {
     setBusyId(m.id)
     try {
       const url = await getViewUrl(m.path)
-      window.open(url, '_blank', 'noopener,noreferrer')
+      setPreview({ url, title: m.title })
     } catch (err) {
       console.error(err)
       toast.error('No se pudo abrir el PDF.')
@@ -308,6 +314,34 @@ export default function Material() {
           </button>
         </div>
       </Modal>
+
+      {/* Visor interno del PDF (el mismo que ven los miembros) */}
+      {preview && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-900">
+          <div className="h-14 shrink-0 flex items-center justify-between gap-3 px-4 border-b border-gray-200 dark:border-slate-800">
+            <p className="font-semibold truncate">{preview.title}</p>
+            <button
+              onClick={() => setPreview(null)}
+              aria-label="Cerrar visor"
+              className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full text-gray-500 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex-1 min-h-0 p-3">
+            <Suspense
+              fallback={
+                <div className="h-full flex items-center justify-center gap-2 text-gray-500 dark:text-slate-400">
+                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  Cargando visor…
+                </div>
+              }
+            >
+              <PdfViewer url={preview.url} title={preview.title} fill />
+            </Suspense>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
