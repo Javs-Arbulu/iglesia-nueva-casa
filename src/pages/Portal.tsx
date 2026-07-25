@@ -12,11 +12,17 @@ import {
   FolderOpen,
   ChevronRight,
   ArrowLeft,
+  Loader2,
+  Download,
 } from 'lucide-react'
 import { useAuth } from '@/features/auth/context'
 import ThemeToggle from '@/components/common/ThemeToggle'
 import { fetchUpcomingEvents, formatEventDate } from '@/services/events'
-import { fetchPublishedMaterial, type MaterialItem } from '@/services/material'
+import {
+  fetchPublishedMaterial,
+  getDownloadUrl,
+  type MaterialItem,
+} from '@/services/material'
 import VerseOfDay from '@/components/common/VerseOfDay'
 import type { Evento } from '@/types'
 import SEO from '@/components/common/SEO'
@@ -34,6 +40,19 @@ export default function Portal() {
   const [events, setEvents] = useState<Evento[]>([])
   const [material, setMaterial] = useState<MaterialItem[]>([])
   const [openFolder, setOpenFolder] = useState<string | null>(null)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
+
+  /** Descarga el PDF (URL firmada que fuerza la descarga con nombre legible). */
+  const downloadPdf = async (m: MaterialItem) => {
+    setDownloadingId(m.id)
+    try {
+      const url = await getDownloadUrl(m.path, m.title)
+      window.location.assign(url)
+    } catch (err) {
+      console.error(err)
+    }
+    setDownloadingId(null)
+  }
 
   useEffect(() => {
     if (!canUse) return
@@ -194,6 +213,21 @@ export default function Portal() {
                           </p>
                         )}
                       </div>
+                      <button
+                        onClick={() => downloadPdf(m)}
+                        disabled={downloadingId === m.id}
+                        aria-label={`Descargar ${m.title}`}
+                        title="Descargar"
+                        className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-60"
+                      >
+                        {downloadingId === m.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Download className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
+                      {/* El visor vive dentro de la app (pdf.js), así que un solo
+                          toque lleva ahí en móvil, desktop y PWA. */}
                       <Link
                         to={`/material/${m.id}`}
                         className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold bg-cyan-400 hover:bg-cyan-500 text-black px-3 py-1.5 rounded-full transition-colors"

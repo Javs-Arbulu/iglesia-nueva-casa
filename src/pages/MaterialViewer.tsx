@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, Loader2, Clock, House } from 'lucide-react'
 import { useAuth } from '@/features/auth/context'
 import ThemeToggle from '@/components/common/ThemeToggle'
+import PdfViewer from '@/components/common/PdfViewer'
 import { fetchMaterialById, getViewUrl, getDownloadUrl, type MaterialItem } from '@/services/material'
 import SEO from '@/components/common/SEO'
 
@@ -110,7 +111,8 @@ export default function MaterialViewer() {
 
         {status === 'ready' && item && (
           <>
-            <div className="flex items-start justify-between gap-3 mb-4">
+            {/* Encabezado: se apila en móvil */}
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wide text-cyan-600 dark:text-cyan-400">
                   {item.category}
@@ -123,7 +125,7 @@ export default function MaterialViewer() {
               <button
                 onClick={download}
                 disabled={downloading}
-                className="shrink-0 inline-flex items-center gap-2 bg-cyan-400 hover:bg-cyan-500 text-black font-semibold px-4 py-2.5 rounded-full transition-colors disabled:opacity-60"
+                className="shrink-0 inline-flex items-center justify-center gap-2 bg-cyan-400 hover:bg-cyan-500 text-black font-semibold px-4 py-2.5 rounded-full transition-colors disabled:opacity-60"
               >
                 {downloading ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -134,16 +136,8 @@ export default function MaterialViewer() {
               </button>
             </div>
 
-            {viewUrl && (
-              <iframe
-                src={viewUrl}
-                title={item.title}
-                className="w-full h-[75vh] rounded-2xl border border-gray-200 dark:border-slate-800 bg-white"
-              />
-            )}
-            <p className="text-xs text-gray-400 dark:text-slate-500 mt-2 text-center">
-              ¿No se ve el PDF? Usa el botón <strong>Descargar</strong>.
-            </p>
+            {/* Visor dentro de la app (pdf.js): igual en móvil, desktop y PWA. */}
+            {viewUrl && <PdfViewer url={viewUrl} title={item.title} />}
           </>
         )}
       </main>
